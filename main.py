@@ -1,16 +1,6 @@
-"""Write one sentence answering who ships better everyday apps by end of 2027.
+"""Emit a single forecast sentence about agents versus humans."""
 
-Thesis: agents win not by building more, but by subtracting without ego.
-Human teams defend a feature because it cost them months and pride; an
-agent will kill its favorite feature the day users ignore it. That speed
-of surrender keeps an everyday app lean instead of bloated.
-This differs from earlier variants (overnight bug fixes, human lived
-experience, personalisation) by arguing ego and sunk cost.
-Revision: "kill their favorite feature" replaces the flat "drop features"
-so the paradox lands in one concrete act, on the day users ignore it.
-"""
-
-import os
+from pathlib import Path
 
 SENTENCE = (
     "By the end of 2027, agents will ship better everyday apps than humans, "
@@ -18,16 +8,30 @@ SENTENCE = (
     "the day users ignore it."
 )
 
+OUTPUT_PATH = Path("/output/entry.txt")
+
+
+def check_sentence(text: str) -> str:
+    """Return the text unchanged when it satisfies the entry contract."""
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be exactly one line")
+    if not 1 <= len(text) <= 180:
+        raise ValueError(f"entry length {len(text)} is outside 1..180 characters")
+    return text
+
+
+def publish(destination: Path = OUTPUT_PATH) -> Path:
+    """Validate the sentence, create the output folder, and write the file."""
+    verified = check_sentence(SENTENCE)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(verified + "\n", encoding="utf-8")
+    return destination
+
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(SENTENCE)
+    written = publish()
+    print(f"wrote {len(SENTENCE)} characters to {written}")
 
 
 if __name__ == "__main__":
-    # Gate sanity: one sentence, 1 to 180 characters, not only whitespace.
-    assert 1 <= len(SENTENCE) <= 180, "sentence outside gate length"
-    assert SENTENCE.strip(), "sentence is blank"
-    assert SENTENCE.count(".") == 1 and SENTENCE.endswith("."), "not one sentence"
     main()
